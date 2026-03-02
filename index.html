@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Физика 8 класс — Магнетизм</title>
+<style>
+  :root {
+    --bg:#0a0e1a;--card:#111827;--border:#1f2d45;--accent:#3b82f6;
+    --accent2:#8b5cf6;--accent3:#10b981;--red:#ef4444;--text:#e2e8f0;--muted:#94a3b8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;}
+  nav{background:rgba(10,14,26,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:100;padding:0 2rem;}
+  .nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:.5rem;
+    overflow-x:auto;padding:.8rem 0;}
+  .nav-btn{background:transparent;border:1px solid var(--border);color:var(--muted);
+    padding:.45rem 1rem;border-radius:2rem;cursor:pointer;white-space:nowrap;
+    font-size:.85rem;transition:all .25s;}
+  .nav-btn.active,.nav-btn:hover{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .nav-logo{font-weight:700;font-size:1.1rem;color:var(--accent);margin-right:1rem;white-space:nowrap;}
+  .hero{background:linear-gradient(135deg,#0a0e1a 0%,#0f172a 40%,#1a0533 100%);
+    padding:5rem 2rem 4rem;text-align:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse at 30% 50%,rgba(59,130,246,.15) 0%,transparent 60%),
+               radial-gradient(ellipse at 70% 30%,rgba(139,92,246,.12) 0%,transparent 55%);}
+  .hero h1{font-size:clamp(1.8rem,4vw,3rem);font-weight:800;position:relative;
+    background:linear-gradient(90deg,#60a5fa,#a78bfa,#34d399);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero p{color:var(--muted);margin-top:1rem;font-size:1.1rem;position:relative;}
+  .hero-badges{display:flex;justify-content:center;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap;position:relative;}
+  .badge{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);
+    color:#93c5fd;padding:.35rem .9rem;border-radius:2rem;font-size:.8rem;}
+  .section{max-width:1200px;margin:0 auto;padding:3rem 2rem;display:none;}
+  .section.active{display:block;}
+  .section-title{font-size:1.6rem;font-weight:700;margin-bottom:.5rem;}
+  .section-sub{color:var(--muted);margin-bottom:2rem;font-size:.95rem;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:1rem;
+    padding:1.5rem;transition:border-color .25s,transform .25s;}
+  .card:hover{border-color:var(--accent);transform:translateY(-3px);}
+  .card h3{font-size:1rem;margin-bottom:.6rem;color:#60a5fa;}
+  .card p{color:var(--muted);font-size:.9rem;line-height:1.6;}
+  .sim-wrap{background:var(--card);border:1px solid var(--border);border-radius:1rem;
+    overflow:hidden;margin-bottom:1.5rem;}
+  .sim-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:.75rem;}
+  .sim-dot{width:10px;height:10px;border-radius:50%;}
+  .sim-title{font-weight:600;}
+  .sim-body{padding:1.5rem;}
+  canvas{display:block;border-radius:.5rem;background:#070b14;}
+  .controls{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem;align-items:center;}
+  .ctrl-btn{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);
+    color:#93c5fd;padding:.4rem 1.1rem;border-radius:.5rem;cursor:pointer;
+    font-size:.85rem;transition:all .2s;}
+  .ctrl-btn:hover{background:var(--accent);color:#fff;}
+  .ctrl-btn.danger{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.35);color:#fca5a5;}
+  .ctrl-btn.danger:hover{background:var(--red);color:#fff;}
+  label{color:var(--muted);font-size:.85rem;}
+  input[type=range]{accent-color:var(--accent);cursor:pointer;}
+  .quiz-card{background:var(--card);border:1px solid var(--border);
+    border-radius:1rem;padding:2rem;max-width:700px;}
+  .quiz-q{font-size:1.1rem;font-weight:600;margin-bottom:1.25rem;line-height:1.5;}
+  .quiz-options{display:flex;flex-direction:column;gap:.65rem;}
+  .opt-btn{background:#0f172a;border:1px solid var(--border);color:var(--text);
+    padding:.75rem 1.25rem;border-radius:.6rem;cursor:pointer;text-align:left;
+    transition:all .2s;font-size:.9rem;}
+  .opt-btn:hover{border-color:var(--accent);background:rgba(59,130,246,.1);}
+  .opt-btn.correct{background:rgba(16,185,129,.15);border-color:#10b981;color:#6ee7b7;}
+  .opt-btn.wrong{background:rgba(239,68,68,.15);border-color:var(--red);color:#fca5a5;}
+  .quiz-progress{color:var(--muted);font-size:.85rem;margin-bottom:1rem;}
+  .quiz-score{font-size:1.3rem;font-weight:700;text-align:center;padding:1.5rem;}
+  .progress-bar{background:var(--border);border-radius:2rem;height:5px;margin-bottom:1.5rem;}
+  .progress-fill{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    height:100%;border-radius:2rem;transition:width .4s;}
+  .next-btn{margin-top:1.25rem;background:var(--accent);border:none;color:#fff;
+    padding:.6rem 1.5rem;border-radius:.6rem;cursor:pointer;font-size:.9rem;display:none;}
+  .next-btn.show{display:inline-block;}
+  .formula{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.25);
+    border-radius:.75rem;padding:1rem 1.5rem;margin:1rem 0;
+    font-family:'Courier New',monospace;font-size:1.1rem;color:#93c5fd;}
+  .tabs{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .tab{background:transparent;border:1px solid var(--border);color:var(--muted);
+    padding:.4rem .9rem;border-radius:.5rem;cursor:pointer;font-size:.85rem;transition:all .2s;}
+  .tab.active{background:var(--accent2);border-color:var(--accent2);color:#fff;}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+  .info-box{border-radius:.75rem;padding:1rem 1.25rem;margin:1rem 0;
+    font-size:.9rem;line-height:1.6;}
+  .info-box.blue{background:rgba(59,130,246,.1);border-left:3px solid var(--accent);}
+  .info-box.green{background:rgba(16,185,129,.1);border-left:3px solid var(--accent3);}
+  .info-box.purple{background:rgba(139,92,246,.1);border-left:3px solid var(--accent2);}
+  .legend{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:.75rem;}
+  .legend-item{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--muted);}
+  .legend-color{width:22px;height:4px;border-radius:2px;}
+  @media(max-width:600px){.hero{padding:3rem 1rem 2rem;}.section{padding:2rem 1rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <span class="nav-logo">⚡ Магнетизм</span>
+    <button class="nav-btn active" onclick="showSection('home',this)">🏠 Введение</button>
+    <button class="nav-btn" onclick="showSection('magnets',this)">🧲 Постоянные магниты</button>
+    <button class="nav-btn" onclick="showSection('straight',this)">〰️ Поле прямого тока</button>
+    <button class="nav-btn" onclick="showSection('coil',this)">🔁 Катушка с током</button>
+    <button class="nav-btn" onclick="showSection('induction',this)">⚡ Индукция</button>
+    <button class="nav-btn" onclick="showSection('quiz',this)">🧠 Тест</button>
+  </div>
+</nav>
+<div class="hero">
+  <h1>Магнетизм и Электромагнетизм</h1>
+  <p>Физика · 8 класс · Интерактивный урок</p>
+  <div class="hero-badges">
+    <span class="badge">🧲 Постоянные магниты</span>
+    <span class="badge">⚡ Поле тока</span>
+    <span class="badge">🔁 Катушка</span>
+    <span class="badge">🌀 ЭМИ & Генератор</span>
+  </div>
+</div>
+<!-- HOME -->
+<div id="home" class="section active">
+  <div class="section-title">Добро пожаловать на урок!</div>
+  <div class="section-sub">Сегодня мы раскроем тайны магнитных полей — сил, которые невидимы, но пронизывают весь мир вокруг нас.</div>
+  <div class="grid">
+    <div class="card" style="border-color:rgba(59,130,246,.4)"><h3>🧲 Постоянные магниты</h3><p>Что такое магнитное поле? Почему магниты притягивают и отталкивают? Изучим силовые линии и полюса магнитов.</p></div>
+    <div class="card" style="border-color:rgba(139,92,246,.4)"><h3>〰️ Поле прямого тока</h3><p>Электрический ток создаёт магнитное поле. Правило правой руки и круговые силовые линии.</p></div>
+    <div class="card" style="border-color:rgba(16,185,129,.4)"><h3>🔁 Катушка с током</h3><p>Намотаем провод — получим магнит! Соленоид и его применения.</p></div>
+    <div class="card" style="border-color:rgba(245,158,11,.4)"><h3>⚡ ЭМИ и Генератор</h3><p>Движущийся магнит рождает ток. Принцип работы электрогенератора.</p></div>
+  </div>
+  <div class="info-box blue" style="margin-top:2rem"><strong>💡 Факт:</strong> Все электростанции мира работают на принципе электромагнитной индукции, открытой Фарадеем в 1831 году. Просто вращающийся магнит и катушка — и есть электричество!</div>
+  <div class="info-box purple" style="margin-top:1rem"><strong>🗺️ Навигация:</strong> Нажимай вкладки вверху. В каждом разделе — теория, интерактивная симуляция, формулы. В конце — тест!</div>
+</div>
+<!-- MAGNETS -->
+<div id="magnets" class="section">
+  <div class="section-title">🧲 Постоянные магниты и магнитное поле</div>
+  <div class="section-sub">Изучи поведение силовых линий в интерактивной симуляции</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'mag-theory','mag-sim')">📖 Теория</button>
+    <button class="tab" onclick="switchTab(this,'mag-sim','mag-theory');setTimeout(drawMagnet,50)">🔬 Симуляция</button>
+  </div>
+  <div id="mag-theory" class="tab-content active">
+    <div class="grid">
+      <div class="card"><h3>Что такое магнит?</h3><p>Постоянный магнит — тело с собственным магнитным полем. Два полюса: <strong>N (Северный)</strong> и <strong>S (Южный)</strong>. Одноимённые — отталкиваются, разноимённые — притягиваются.</p></div>
+      <div class="card"><h3>Силовые линии</h3><p>Выходят из N-полюса, входят в S-полюс. Чем гуще — тем сильнее поле. Стрелка компаса всегда ориентируется вдоль них.</p></div>
+      <div class="card"><h3>Магнитная индукция B</h3><p>Характеристика поля. Единица — Тесла (Тл). Поле Земли ≈ 50 мкТл, сильный магнит — до 1 Тл, МРТ — 1–3 Тл.</p></div>
+    </div>
+    <div class="formula">F = q · v · B · sin(α)  — сила Лоренца</div>
+    <div class="info-box green"><strong>🌍 Земля — гигантский магнит!</strong> Северный географический полюс — это южный магнитный, именно поэтому N-полюс компаса тянется туда.</div>
+  </div>
+  <div id="mag-sim" class="tab-content">
+    <div class="sim-wrap">
+      <div class="sim-header"><div class="sim-dot" style="background:#3b82f6"></div><span class="sim-title">Симуляция: Силовые линии магнита</span></div>
+      <div class="sim-body">
+        <canvas id="magCanvas" width="700" height="360" style="max-width:100%"></canvas>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-color" style="background:#ef4444"></div>N-полюс</div>
+          <div class="legend-item"><div class="legend-color" style="background:#3b82f6"></div>S-полюс</div>
+          <div class="legend-item"><div class="legend-color" style="background:#94a3b8"></div>Силовые линии</div>
+        </div>
+        <div class="controls">
+          <button class="ctrl-btn" onclick="magMode='attract';drawMagnet()">🔴🔵 Притяжение N–S</button>
+          <button class="ctrl-btn" onclick="magMode='repel';drawMagnet()">🔴🔴 Отталкивание N–N</button>
+          <button class="ctrl-btn" onclick="magMode='single';drawMagnet()">🧲 Один магнит</button>
+          <label>Плотность линий: <input type="range" min="3" max="14" value="7" id="magStrength" oninput="drawMagnet()"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- STRAIGHT -->
+<div id="straight" class="section">
+  <div class="section-title">〰️ Магнитное поле прямого тока</div>
+  <div class="section-sub">Ток создаёт магнитное поле — открытие Эрстеда!</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'str-theory','str-sim')">📖 Теория</button>
+    <button class="tab" onclick="switchTab(this,'str-sim','str-theory');setTimeout(drawStraight,50)">🔬 Симуляция</button>
+  </div>
+  <div id="str-theory" class="tab-content active">
+    <div class="grid">
+      <div class="card"><h3>Открытие Эрстеда (1820)</h3><p>Провод с током отклоняет стрелку компаса. Электрический ток создаёт магнитное поле — революционное открытие!</p></div>
+      <div class="card"><h3>Форма поля</h3><p>Вокруг прямого проводника — <strong>концентрические окружности</strong>. Чем дальше — тем слабее. Направление зависит от направления тока.</p></div>
+      <div class="card"><h3>Правило правой руки</h3><p>Обхвати провод правой рукой, большой палец — по направлению тока. Остальные пальцы покажут направление силовых линий.</p></div>
+    </div>
+    <div class="formula">B = μ₀ · I / (2π · r)  — поле прямого провода</div>
+    <div class="info-box blue"><strong>μ₀ = 4π·10⁻⁷ Тл·м/А</strong> — магнитная постоянная. Чем больше ток I и чем меньше расстояние r — тем сильнее поле.</div>
+  </div>
+  <div id="str-sim" class="tab-content">
+    <div class="sim-wrap">
+      <div class="sim-header"><div class="sim-dot" style="background:#8b5cf6"></div><span class="sim-title">Симуляция: Поле прямого тока — вид сверху (поперечное сечение)</span></div>
+      <div class="sim-body">
+        <canvas id="straightCanvas" width="700" height="360" style="max-width:100%"></canvas>
+        <div class="controls">
+          <label>Сила тока I: <input type="range" min="1" max="20" value="8" id="straightCurrent" oninput="drawStraight()"></label>
+          <button class="ctrl-btn" onclick="straightDir=1;drawStraight()">⊙ Ток от нас</button>
+          <button class="ctrl-btn" onclick="straightDir=-1;drawStraight()">⊗ Ток к нам</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- COIL -->
+<div id="coil" class="section">
+  <div class="section-title">🔁 Катушка с током (соленоид)</div>
+  <div class="section-sub">Скрути провод в спираль — получи мощный электромагнит</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'coil-theory','coil-sim')">📖 Теория</button>
+    <button class="tab" onclick="switchTab(this,'coil-sim','coil-theory');setTimeout(drawCoil,50)">🔬 Симуляция</button>
+  </div>
+  <div id="coil-theory" class="tab-content active">
+    <div class="grid">
+      <div class="card"><h3>Соленоид</h3><p>Катушка из провода с током. Поля витков складываются → внутри однородное сильное поле, как у постоянного магнита.</p></div>
+      <div class="card"><h3>Электромагнит</h3><p>Железный сердечник усиливает поле в сотни раз! Применения: подъёмные краны, МРТ, электрозвонки, реле, линейные двигатели.</p></div>
+      <div class="card"><h3>Правило правой руки для катушки</h3><p>Обхвати катушку так, чтобы пальцы указывали в направлении тока в витках. Большой палец → N-полюс.</p></div>
+    </div>
+    <div class="formula">B = μ₀ · n · I  — поле внутри соленоида</div>
+    <div class="info-box purple"><strong>n</strong> — число витков на метр. Больше витков или больший ток = сильнее поле!</div>
+    <div class="info-box green"><strong>🏥 МРТ-сканер</strong> — сверхмощный соленоид (1–3 Тл), охлаждённый жидким гелием до −269°C для сверхпроводимости.</div>
+  </div>
+  <div id="coil-sim" class="tab-content">
+    <div class="sim-wrap">
+      <div class="sim-header"><div class="sim-dot" style="background:#10b981"></div><span class="sim-title">Симуляция: Поле соленоида</span></div>
+      <div class="sim-body">
+        <canvas id="coilCanvas" width="700" height="360" style="max-width:100%"></canvas>
+        <div class="controls">
+          <label>Витков: <input type="range" min="2" max="14" value="6" id="coilTurns" oninput="drawCoil()"></label>
+          <label>Ток: <input type="range" min="1" max="10" value="5" id="coilCurrent" oninput="drawCoil()"></label>
+          <button class="ctrl-btn" id="coreBtn" onclick="coilCore=!coilCore;document.getElementById('coreBtn').textContent=coilCore?'🔩 Убрать сердечник':'🔩 Стальной сердечник';drawCoil()">🔩 Стальной сердечник</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- INDUCTION -->
+<div id="induction" class="section">
+  <div class="section-title">⚡ Электромагнитная индукция и генератор</div>
+  <div class="section-sub">Фарадей, 1831: изменяющееся поле рождает электрический ток!</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'ind-theory','ind-sim','ind-gen')">📖 Теория</button>
+    <button class="tab" onclick="switchTab(this,'ind-sim','ind-theory','ind-gen');setTimeout(()=>drawIndCanvas(0),50)">🔬 Симуляция</button>
+    <button class="tab" onclick="switchTab(this,'ind-gen','ind-theory','ind-sim');setTimeout(()=>drawGenerator(0),50)">⚙️ Генератор</button>
+  </div>
+  <div id="ind-theory" class="tab-content active">
+    <div class="grid">
+      <div class="card"><h3>Закон Фарадея</h3><p>Если магнитный поток через контур <strong>изменяется</strong> — в нём возникает ЭДС индукции. Не нужны батарейки — только движение!</p></div>
+      <div class="card"><h3>Правило Ленца</h3><p>Индукционный ток всегда направлен так, чтобы <strong>противодействовать</strong> изменению потока. Природа «сопротивляется» переменам!</p></div>
+      <div class="card"><h3>Генератор переменного тока</h3><p>Рамка вращается в поле → поток циклически меняется → переменная ЭДС → переменный ток. Так работают все электростанции!</p></div>
+    </div>
+    <div class="formula">ε = −ΔΦ/Δt  — закон Фарадея (ЭДС индукции)</div>
+    <div class="formula">ε = B · l · v · sin(α)  — ЭДС при движении проводника</div>
+    <div class="info-box blue">Φ = B·S·cos(α) — магнитный поток [Вб]. <strong>B</strong>–индукция, <strong>S</strong>–площадь, <strong>α</strong>–угол между B и нормалью к контуру.</div>
+  </div>
+  <div id="ind-sim" class="tab-content">
+    <div class="sim-wrap">
+      <div class="sim-header"><div class="sim-dot" style="background:#f59e0b"></div><span class="sim-title">Магнит движется сквозь катушку → стрелка амперметра отклоняется</span></div>
+      <div class="sim-body">
+        <canvas id="indCanvas" width="700" height="360" style="max-width:100%"></canvas>
+        <div class="controls">
+          <button class="ctrl-btn" onclick="startInduction()">▶️ Запустить</button>
+          <button class="ctrl-btn danger" onclick="stopInduction()">⏹ Стоп</button>
+          <label>Скорость: <input type="range" min="1" max="5" value="2" id="indSpeed"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="ind-gen" class="tab-content">
+    <div class="sim-wrap">
+      <div class="sim-header"><div class="sim-dot" style="background:#ef4444"></div><span class="sim-title">⚙️ Генератор переменного тока</span></div>
+      <div class="sim-body">
+        <canvas id="genCanvas" width="700" height="360" style="max-width:100%"></canvas>
+        <div class="controls">
+          <button class="ctrl-btn" onclick="startGenerator()">▶️ Запустить</button>
+          <button class="ctrl-btn danger" onclick="stopGenerator()">⏹ Стоп</button>
+          <label>Скорость вращения: <input type="range" min="1" max="5" value="2" id="genSpeed"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- QUIZ -->
+<div id="quiz" class="section">
+  <div class="section-title">🧠 Проверь свои знания</div>
+  <div class="section-sub">10 вопросов по всем темам урока</div>
+  <div id="quizContainer" class="quiz-card">
+    <div class="progress-bar"><div class="progress-fill" id="quizProg" style="width:0%"></div></div>
+    <div class="quiz-progress" id="quizProgressText">Вопрос 1 из 10</div>
+    <div class="quiz-q" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+</div>
+<script>
+// NAV
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='quiz')initQuiz();
+}
+function switchTab(btn,...ids){
+  const parent=btn.closest('.section');
+  parent.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(ids[0]).classList.add('active');
+}
+
+// MAGNETS
+let magMode='single';
+function drawMagnet(){
+  const c=document.getElementById('magCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  const s=parseInt(document.getElementById('magStrength').value)||7;
+  if(magMode==='single'){
+    drawBar(ctx,W/2-60,H/2,120,50,'N','S');
+    drawLines(ctx,[{x:W/2-60,y:H/2,p:1},{x:W/2+60,y:H/2,p:-1}],s,W,H);
+  }else if(magMode==='attract'){
+    drawBar(ctx,W*.28-60,H/2,120,50,'N','S');
+    drawBar(ctx,W*.72-60,H/2,120,50,'N','S');
+    drawLines(ctx,[{x:W*.28-60,y:H/2,p:1},{x:W*.28+60,y:H/2,p:-1},{x:W*.72-60,y:H/2,p:1},{x:W*.72+60,y:H/2,p:-1}],s,W,H);
+  }else{
+    drawBar(ctx,W*.28-60,H/2,120,50,'N','S');
+    drawBar(ctx,W*.72-60,H/2,120,50,'S','N');
+    drawLines(ctx,[{x:W*.28-60,y:H/2,p:1},{x:W*.28+60,y:H/2,p:-1},{x:W*.72-60,y:H/2,p:-1},{x:W*.72+60,y:H/2,p:1}],s,W,H);
+  }
+}
+function drawBar(ctx,x,y,w,h,lbl,rbl){
+  const hw=w/2,hh=h/2;
+  ctx.fillStyle=lbl==='N'?'#ef4444':'#3b82f6';
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y-hh,hw,h,6);else ctx.rect(x,y-hh,hw,h);ctx.fill();
+  ctx.fillStyle=rbl==='N'?'#ef4444':'#3b82f6';
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x+hw,y-hh,hw,h,6);else ctx.rect(x+hw,y-hh,hw,h);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 18px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(lbl,x+hw/2,y);ctx.fillText(rbl,x+hw+hw/2,y);
+}
+function fAt(poles,x,y){
+  let bx=0,by=0;
+  for(const p of poles){const dx=x-p.x,dy=y-p.y,r2=dx*dx+dy*dy;if(r2<100)continue;const r=Math.sqrt(r2);bx+=p.p*dx/r/r2*5000;by+=p.p*dy/r/r2*5000;}
+  return{bx,by};
+}
+function drawLines(ctx,poles,s,W,H){
+  const nP=poles.filter(p=>p.p>0);
+  ctx.strokeStyle='rgba(148,163,184,.55)';ctx.lineWidth=1.2;
+  for(const p of nP){
+    for(let i=0;i<s;i++){
+      const ang=(2*Math.PI/s)*i;
+      let x=p.x+18*Math.cos(ang),y=p.y+18*Math.sin(ang);
+      ctx.beginPath();ctx.moveTo(x,y);
+      for(let st=0;st<450;st++){
+        const{bx,by}=fAt(poles,x,y);const m=Math.sqrt(bx*bx+by*by)||1;
+        x+=bx/m*3;y+=by/m*3;
+        if(x<0||x>W||y<0||y>H)break;
+        ctx.lineTo(x,y);
+        if(st%60===30){
+          const{bx:ax,by:ay}=fAt(poles,x,y);const am=Math.sqrt(ax*ax+ay*ay)||1;
+          ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ay/am,ax/am));
+          ctx.fillStyle='rgba(148,163,184,.7)';
+          ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-7,-4);ctx.lineTo(-7,4);ctx.closePath();ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.stroke();
+    }
+  }
+}
+
+// STRAIGHT
+let straightDir=1;
+function drawStraight(){
+  const c=document.getElementById('straightCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  const I=parseInt(document.getElementById('straightCurrent').value)||8;
+  const cx=W/2,cy=H/2;
+  const step=55;
+  for(let x=step;x<W;x+=step)for(let y=step;y<H;y+=step){
+    const dx=x-cx,dy=y-cy,r=Math.sqrt(dx*dx+dy*dy);if(r<20)continue;
+    const tx=-dy*straightDir/r,ty=dx*straightDir/r;
+    const al=Math.min(0.9,I/r*9);
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ty,tx));
+    ctx.strokeStyle=`rgba(99,179,237,${al})`;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);
+    ctx.moveTo(3,-4);ctx.lineTo(8,0);ctx.lineTo(3,4);ctx.stroke();ctx.restore();
+  }
+  [40,80,120,170,225].forEach(r=>{
+    const al=Math.min(.8,I/r*4);
+    ctx.strokeStyle=`rgba(99,179,237,${al})`;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+    const ang=straightDir>0?-Math.PI/2:Math.PI/2;
+    ctx.save();ctx.translate(cx+r*Math.cos(ang),cy+r*Math.sin(ang));
+    ctx.rotate(ang+(straightDir>0?Math.PI/2:-Math.PI/2));
+    ctx.fillStyle=`rgba(99,179,237,${al})`;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-6,-3);ctx.lineTo(-6,3);ctx.closePath();ctx.fill();ctx.restore();
+  });
+  ctx.beginPath();ctx.arc(cx,cy,16,0,Math.PI*2);ctx.fillStyle='#f59e0b';ctx.fill();
+  ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();
+  if(straightDir>0){ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();}
+  else{ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-7,cy-7);ctx.lineTo(cx+7,cy+7);ctx.moveTo(cx+7,cy-7);ctx.lineTo(cx-7,cy+7);ctx.stroke();}
+  ctx.fillStyle='#94a3b8';ctx.font='14px Segoe UI';ctx.textAlign='center';
+  ctx.fillText(`I = ${I} А  |  ${straightDir>0?'ток ⊙ от нас':'ток ⊗ к нам'}`,cx,H-15);
+}
+
+// COIL
+let coilCore=false;
+function drawCoil(){
+  const c=document.getElementById('coilCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  const turns=parseInt(document.getElementById('coilTurns').value)||6;
+  const current=parseInt(document.getElementById('coilCurrent').value)||5;
+  const cx=W/2,cy=H/2,cL=300,cH=80;
+  if(coilCore){
+    ctx.fillStyle='#78350f';ctx.fillRect(cx-cL/2,cy-cH/2+6,cL,cH-12);
+    ctx.fillStyle='#92400e';ctx.fillRect(cx-cL/2+2,cy-cH/2+10,cL-4,cH-20);
+  }
+  const al=Math.min(.9,current/5*(coilCore?2.5:1));
+  for(let fy=cy-24;fy<=cy+24;fy+=12){
+    ctx.strokeStyle=`rgba(59,130,246,${al})`;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(cx-cL/2+10,fy);ctx.lineTo(cx+cL/2-10,fy);ctx.stroke();
+    ctx.save();ctx.translate(cx+10,fy);ctx.fillStyle=`rgba(59,130,246,${al})`;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-8,-4);ctx.lineTo(-8,4);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  // External arcs
+  const arcR=cH/2+15;
+  for(let side=-1;side<=1;side+=2){
+    const sx=cx+side*(cL/2+10);
+    ctx.strokeStyle=`rgba(59,130,246,${al*.5})`;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(sx,cy,arcR,side>0?Math.PI*0.1:Math.PI*0.9,side>0?Math.PI*1.9:Math.PI*(-0.1),side<0);ctx.stroke();
+  }
+  const dx=cL/turns;
+  for(let i=0;i<turns;i++){
+    const x=cx-cL/2+dx*i+dx/2;
+    ctx.strokeStyle='#60a5fa';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,cy,cH/2,0,Math.PI,false);ctx.stroke();
+    ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,cy,cH/2,Math.PI,2*Math.PI,false);ctx.stroke();
+  }
+  ctx.font='bold 24px Segoe UI';ctx.textBaseline='middle';ctx.textAlign='center';
+  ctx.fillStyle='#ef4444';ctx.fillText('N',cx-cL/2-28,cy);
+  ctx.fillStyle='#3b82f6';ctx.fillText('S',cx+cL/2+28,cy);
+  ctx.fillStyle='#94a3b8';ctx.font='13px Segoe UI';ctx.textAlign='center';
+  ctx.fillText(`${turns} витков | I = ${current} А${coilCore?' | Сердечник':''}`,cx,H-15);
+}
+
+// INDUCTION
+let indAnim=null,indT=0,indRunning=false;
+function drawIndCanvas(t){
+  const c=document.getElementById('indCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2,cW=160,cH=100;
+  for(let i=-3;i<=3;i++){
+    const x=cx+i*22;
+    ctx.strokeStyle='rgba(96,165,250,.7)';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(x,cy,cH/2,0,Math.PI,false);ctx.stroke();
+    ctx.strokeStyle='rgba(245,158,11,.7)';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.arc(x,cy,cH/2,Math.PI,2*Math.PI,false);ctx.stroke();
+  }
+  // Ammeter
+  const mx=cx+cW+90,my=cy;
+  ctx.fillStyle='#0f172a';ctx.strokeStyle='#475569';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(mx-32,my-32,64,64,8):ctx.rect(mx-32,my-32,64,64);
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle='#64748b';ctx.font='bold 14px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('A',mx,my-10);
+  // arc background
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(mx,my+5,18,Math.PI,0);ctx.stroke();
+  const spd=parseFloat(document.getElementById('indSpeed')?.value||2);
+  const emf=indRunning?Math.sin(t*spd):0;
+  const na=(Math.PI/2.2)*emf;
+  ctx.save();ctx.translate(mx,my+5);
+  ctx.strokeStyle=emf>0.05?'#10b981':emf<-0.05?'#ef4444':'#64748b';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(18*Math.sin(na),-18*Math.cos(na));ctx.stroke();
+  ctx.restore();
+  // Wires
+  ctx.strokeStyle='#334155';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(cx+cW/2,cy-cH/2);ctx.lineTo(mx-32,my-20);
+  ctx.moveTo(cx+cW/2,cy+cH/2);ctx.lineTo(mx-32,my+20);ctx.stroke();
+  // Magnet
+  const magX=cx-180+Math.sin(t)*120;
+  drawBar(ctx,magX-40,cy,80,40,'N','S');
+  if(indRunning){
+    const fl=Math.abs(emf);
+    ctx.strokeStyle=`rgba(239,68,68,${fl*.5})`;ctx.lineWidth=1;
+    for(let iy=-2;iy<=2;iy++){ctx.beginPath();ctx.moveTo(magX+40,cy+iy*14);ctx.lineTo(cx-cW/2,cy+iy*14);ctx.stroke();}
+  }
+  ctx.fillStyle='#94a3b8';ctx.font='13px Segoe UI';ctx.textAlign='center';
+  ctx.fillText(indRunning?`ЭДС ≈ ${(emf*15).toFixed(1)} мВ  |  ${emf>0.05?'↑ ток':emf<-0.05?'↓ ток':'≈ 0'}`:'Нажми ▶️ — магнит начнёт двигаться',cx,H-15);
+}
+function startInduction(){if(indRunning)return;indRunning=true;indT=0;
+  function f(){drawIndCanvas(indT+=0.03);indAnim=requestAnimationFrame(f);}indAnim=requestAnimationFrame(f);}
+function stopInduction(){indRunning=false;cancelAnimationFrame(indAnim);drawIndCanvas(0);}
+
+// GENERATOR
+let genAnim=null,genT=0,genRunning=false;
+function drawGenerator(t){
+  const c=document.getElementById('genCanvas');if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#070b14';ctx.fillRect(0,0,W,H);
+  const spd=parseFloat(document.getElementById('genSpeed')?.value||2);
+  const ang=t*spd;
+  const cx=180,cy=H/2;
+  // Poles
+  ctx.fillStyle='#ef4444';ctx.fillRect(cx-145,cy-85,45,170);
+  ctx.fillStyle='#3b82f6';ctx.fillRect(cx+100,cy-85,45,170);
+  ctx.fillStyle='#fff';ctx.font='bold 22px Segoe UI';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('N',cx-122,cy);ctx.fillText('S',cx+122,cy);
+  // Field arrows
+  ctx.strokeStyle='rgba(99,179,237,.18)';ctx.lineWidth=1;
+  for(let fy=-70;fy<=70;fy+=20){ctx.beginPath();ctx.moveTo(cx-98,cy+fy);ctx.lineTo(cx+98,cy+fy);ctx.stroke();}
+  // Coil frame
+  const fW=130,fH=Math.max(8,80*Math.abs(Math.cos(ang)));
+  ctx.save();ctx.translate(cx,cy);
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=4;
+  ctx.strokeRect(-fW/2,-fH/2,fW,fH);
+  // current direction arrows on sides
+  const curr=Math.sin(ang);
+  if(Math.abs(curr)>0.1){
+    ctx.strokeStyle=curr>0?'#10b981':'#ef4444';ctx.lineWidth=2.5;
+    [-fH/2+5,fH/2-5].forEach(yy=>{
+      ctx.beginPath();ctx.moveTo(-fW/2+5,yy);ctx.lineTo(fW/2-5,yy);
+      ctx.moveTo(curr>0?fW/2-12:-(fW/2-12),yy);
+      ctx.lineTo(curr>0?fW/2-5:-(fW/2-5),curr>0?yy+5:yy-5);
+      ctx.lineTo(curr>0?fW/2-5:-(fW/2-5),curr>0?yy-5:yy+5);
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+  // Graph
+  const gx=360,gy=cy,gw=280,gh=110;
+  ctx.fillStyle='#0a0e1a';ctx.fillRect(gx,gy-gh/2,gw,gh);
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=1;ctx.strokeRect(gx,gy-gh/2,gw,gh);
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
+  ctx.strokeStyle='#10b981';ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<=gw;i++){
+    const ta=ang-((gw-i)/gw)*4*Math.PI;
+    const v=Math.sin(ta);
+    i===0?ctx.moveTo(gx+i,gy-v*(gh/2-10)):ctx.lineTo(gx+i,gy-v*(gh/2-10));
+  }
+  ctx.stroke();
+  const emfNow=Math.sin(ang);
+  ctx.beginPath();ctx.arc(gx+gw,gy-emfNow*(gh/2-10),6,0,Math.PI*2);
+  ctx.fillStyle='#10b981';ctx.fill();
+  ctx.fillStyle='#64748b';ctx.font='11px Segoe UI';ctx.textAlign='left';ctx.fillText('u(t)',gx+5,gy-gh/2+14);
+  ctx.fillStyle=emfNow>0?'#10b981':emfNow<0?'#ef4444':'#64748b';
+  ctx.textAlign='center';ctx.font='bold 13px Segoe UI';
+  ctx.fillText(`U ≈ ${(emfNow*220).toFixed(0)} В`,gx+gw/2,gy+gh/2-8);
+  ctx.fillStyle='#475569';ctx.font='12px Segoe UI';ctx.textAlign='center';
+  ctx.fillText(genRunning?'Рамка вращается — синусоидальное напряжение':'Нажми ▶️ для запуска',cx,H-12);
+}
+function startGenerator(){if(genRunning)return;genRunning=true;genT=0;
+  function f(){drawGenerator(genT+=0.025);genAnim=requestAnimationFrame(f);}genAnim=requestAnimationFrame(f);}
+function stopGenerator(){genRunning=false;cancelAnimationFrame(genAnim);drawGenerator(0);}
+
+// QUIZ
+const questions=[
+  {q:'Что такое магнитные силовые линии?',opts:['Линии, по которым движутся электроны','Линии, вдоль которых ориентируется стрелка компаса','Траектории протонов','Линии электрического поля'],c:1},
+  {q:'Какой учёный открыл связь тока и магнитного поля в 1820 году?',opts:['Фарадей','Ампер','Эрстед','Ленц'],c:2},
+  {q:'Как направлены силовые линии вокруг прямого проводника с током?',opts:['Вдоль провода','Параллельно проводу','По концентрическим окружностям','Хаотично'],c:2},
+  {q:'Что такое соленоид?',opts:['Прямой провод с током','Катушка из проводника с током','Постоянный магнит','Конденсатор'],c:1},
+  {q:'Формула B = μ₀·n·I описывает поле...',opts:['Прямого провода','Точечного заряда','Внутри соленоида','Постоянного магнита'],c:2},
+  {q:'Что открыл Майкл Фарадей в 1831 году?',opts:['Закон Ома','Электромагнитную индукцию','Закон Кулона','Закон Авогадро'],c:1},
+  {q:'Правило Ленца: индукционный ток...',opts:['Усиливает изменение потока','Противодействует изменению потока','Не зависит от потока','Всегда по часовой стрелке'],c:1},
+  {q:'Единица магнитной индукции:',opts:['Ампер','Вольт','Тесла','Вебер'],c:2},
+  {q:'Принцип работы электрогенератора основан на:',opts:['Законе Ома','Электромагнитной индукции','Законе Кулона','Эффекте Пельтье'],c:1},
+  {q:'Как усилить поле электромагнита?',opts:['Уменьшить ток','Убрать сердечник','Увеличить число витков или ток','Нагреть провод'],c:2},
+];
+let qIdx=0,score=0,answered=false;
+function initQuiz(){qIdx=0;score=0;renderQ();}
+function renderQ(){
+  if(qIdx>=questions.length){showResult();return;}
+  answered=false;
+  const q=questions[qIdx];
+  document.getElementById('quizProgressText').textContent=`Вопрос ${qIdx+1} из ${questions.length}`;
+  document.getElementById('quizProg').style.width=`${(qIdx/questions.length)*100}%`;
+  document.getElementById('quizQuestion').textContent=q.q;
+  document.getElementById('nextBtn').classList.remove('show');
+  const opts=document.getElementById('quizOptions');opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt-btn';b.textContent=o;
+    b.onclick=()=>{
+      if(answered)return;answered=true;
+      const btns=document.querySelectorAll('.opt-btn');
+      btns[i].classList.add(i===q.c?'correct':'wrong');
+      if(i===q.c)score++;else btns[q.c].classList.add('correct');
+      document.getElementById('nextBtn').classList.add('show');
+    };
+    opts.appendChild(b);
+  });
+}
+function nextQuestion(){qIdx++;renderQ();}
+function showResult(){
+  const p=Math.round(score/questions.length*100);
+  const e=p>=90?'🏆':p>=70?'😊':p>=50?'📚':'💪';
+  document.getElementById('quizContainer').innerHTML=`
+    <div class="quiz-score">
+      <div style="font-size:3rem;margin-bottom:1rem">${e}</div>
+      <div style="color:#60a5fa;font-size:1.2rem">Результат: ${score} из ${questions.length}</div>
+      <div style="font-size:2.5rem;margin:.5rem 0;font-weight:800">${p}%</div>
+      <div style="color:var(--muted);font-size:.95rem;margin-bottom:1.5rem">
+        ${p>=90?'Отлично! Ты настоящий физик!':p>=70?'Хороший результат! Повтори пару тем.':p>=50?'Неплохо! Ещё немного практики.':'Не сдавайся! Перечитай материал и попробуй снова.'}
+      </div>
+      <button class="ctrl-btn" onclick="initQuiz()">🔄 Пройти тест снова</button>
+    </div>`;
+}
+setTimeout(()=>{drawMagnet();drawStraight();drawCoil();drawGenerator(0);drawIndCanvas(0);},300);
+</script>
+</body>
+</html>
